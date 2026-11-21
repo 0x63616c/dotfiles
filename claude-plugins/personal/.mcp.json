@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "safari": {
+      "command": "npx",
+      "args": ["-y", "safari-mcp@2.24.1"],
+      "env": {
+        "SAFARI_PROFILE": "Personal",
+        "SAFARI_MCP_BRIDGE_PORT": "9228"
+      }
+    }
+  }
+}
