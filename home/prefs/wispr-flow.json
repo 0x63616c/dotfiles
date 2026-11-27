@@ -114,8 +114,8 @@
     "53": "dismiss",
     "55+59+8": "copy_last_text",
     "55+59+9": "paste_last_text",
-    "59+63": "lens",
-    "63": "popo"
+    "59": "popo",
+    "59+63": "lens"
   },
   "shouldAutoLearnWords": true,
   "shouldMuteAudio": true,
