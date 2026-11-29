@@ -239,6 +239,8 @@
 	<integer>5</integer>
 	<key>keepAwakePauseWhenLocked</key>
 	<false/>
+	<key>keepAwakePowerDisconnectDelaySeconds</key>
+	<integer>0</integer>
 	<key>keepAwakeRightClickToggle</key>
 	<false/>
 	<key>keepAwakeRunningAppBundleIDs</key>
@@ -415,6 +417,8 @@
 	<integer>70</integer>
 	<key>menuBarUsageBarNormalColor</key>
 	<string>#64D2FF</string>
+	<key>micMuteFollowCallApps</key>
+	<false/>
 	<key>micMuteMenuBarIndicator</key>
 	<true/>
 	<key>micMuteShortcut</key>
@@ -584,6 +588,8 @@
 	<key>notchAgentsCodex</key>
 	<true/>
 	<key>notchAgentsCopilot</key>
+	<true/>
+	<key>notchAgentsCursor</key>
 	<true/>
 	<key>notchAgentsDailyBudget</key>
 	<real>0.0</real>
