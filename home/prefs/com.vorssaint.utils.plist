@@ -760,7 +760,7 @@
 	<key>notchMascotStyle</key>
 	<string>minimal</string>
 	<key>notchMascotVisitFrequency</key>
-	<string>frequent</string>
+	<string>rare</string>
 	<key>notchMascotVisits</key>
 	<true/>
 	<key>notchMicrophone</key>
