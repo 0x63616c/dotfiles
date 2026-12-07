@@ -81,6 +81,23 @@ Git failures stop the run without guessing merge state. A file lock prevents
 overlapping runs. To stop scheduling, run
 `launchctl bootout gui/$(id -u)/dev.0x63616c.worktree-cleanup`.
 
+## Switchboard
+
+`switchboard/` is a small menu bar app (Swift, SwiftUI) set as the Mac's default browser. It opens every link
+in Google Chrome: in the profile a rule names (vov's domains go to the Virtual Outfit Vault profile, whose Google
+login the vov tools need), anything else in Chrome's usual profile.
+
+- **Rules** live in `switchboard/config.json`, which chezmoi links to `~/.config/switchboard/config.json`. A rule
+  is a domain (it covers its subdomains) and a Chrome profile folder (`Profile 2`); Switchboard re-reads the file
+  for every link. Editing rules in the menu bar panel writes the repo file, so the change shows in `git diff`
+  ready to commit. The repo is public: rules hold domains and profile folders, never account emails.
+- **Build:** `run_onchange_after_50-switchboard` builds it and installs it to `~/Applications/Switchboard.app`
+  when its code changes; by hand, `switchboard/build.sh install`. `switchboard/build.sh test` runs its unit tests.
+  Both use Xcode's toolchain, even from a Nix dev shell.
+- **Once per Mac:** open the panel (the branch icon in the menu bar) and click **Make default**, then confirm
+  macOS's prompt. "Open at login" in the panel keeps the icon in the menu bar after a restart; without it,
+  Switchboard starts on the first link.
+
 ## Secrets
 
 No secrets are stored in this repo. Anything sensitive is read from 1Password at apply time. Sign in to 1Password (app, then `op` CLI integration) on the Mac, set `secrets = true` (re-run `chezmoi init` and answer yes), then run `chezmoi apply` again.

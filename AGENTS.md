@@ -14,7 +14,7 @@ Read [README: Shell](README.md#shell) before changing shell files. All zsh confi
 4. `chezmoi apply --dry-run -v`: confirm the plan. Scripts do NOT run in dry-run, so read the scripts you changed.
 5. `chezmoi apply -v`.
 6. `chezmoi verify --exclude=scripts`: deployed files match the source.
-7. `python3 -m unittest discover -s tests`, `prefsync doctor`, `brew bundle check --file ~/.config/brewfile/Brewfile`, plus app checks (`prefsync status`, fresh `zsh -i -c 'echo ok'`). Report what you checked.
+7. `python3 -m unittest discover -s tests`, `prefsync doctor`, `brew bundle check --file ~/.config/brewfile/Brewfile`, `switchboard/build.sh test` when `switchboard/` changed, plus app checks (`prefsync status`, fresh `zsh -i -c 'echo ok'`). Report what you checked.
 8. Before every commit: `tests/render-test.sh` (renders everything to a temp dir, validates the LaunchAgent, shellchecks every script) and `ruff check` + `ruff format --check` on `home/dot_local/bin/executable_prefsync tests`.
 9. Commit (gitleaks hook runs) and push to `main`. Auto-commit/auto-push stay off.
 

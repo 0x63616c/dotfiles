@@ -1,0 +1,8 @@
+#!/bin/sh
+# Builds and installs Switchboard (README: Switchboard) into ~/Applications. Re-runs when its code changes.
+{{- $root := joinPath .chezmoi.workingTree "switchboard" }}
+{{- range concat (list "Package.swift" "Info.plist" "build.sh") (glob (joinPath $root "Sources/**/*.swift")) }}
+# {{ include (ternary . (joinPath $root .) (isAbs .)) | sha256sum }}
+{{- end }}
+set -eu
+exec "{{ .chezmoi.workingTree }}/switchboard/build.sh" install

@@ -1,0 +1,12 @@
+{
+  "rules" : [
+    {
+      "domain" : "virtualoutfitvault.com",
+      "profile" : "Profile 2"
+    },
+    {
+      "domain" : "virtualoutfitvault.dev",
+      "profile" : "Profile 2"
+    }
+  ]
+}

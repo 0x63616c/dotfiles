@@ -47,6 +47,15 @@ PY
 if command -v shellcheck >/dev/null 2>&1; then shellcheck -s sh "$dest/.local/bin/claude-warmup"; fi
 sh -n "$dest/.local/bin/claude-warmup"
 
+# Switchboard: its config deploys as a link to the repo file (panel edits land in the repo), the file is valid
+# JSON, and its build script parses.
+link="$dest/.config/switchboard/config.json"
+[ -L "$link" ] && [ "$(cd "$(dirname "$(readlink "$link")")" && pwd -P)" = "$(cd "$repo/switchboard" && pwd -P)" ] \
+  || { echo "FAIL: ~/.config/switchboard/config.json is not a link to switchboard/config.json" >&2; exit 1; }
+python3 -m json.tool "$repo/switchboard/config.json" >/dev/null || { echo "FAIL: switchboard/config.json is not valid JSON" >&2; exit 1; }
+sh -n "$repo/switchboard/build.sh"
+if command -v shellcheck >/dev/null 2>&1; then shellcheck -s sh "$repo/switchboard/build.sh"; fi
+
 # op shim (1Password read cache for Claude Code) deploys executable and parses.
 [ -x "$dest/.local/bin/op" ] || { echo "FAIL: ~/.local/bin/op not executable" >&2; exit 1; }
 if command -v shellcheck >/dev/null 2>&1; then shellcheck -s sh "$dest/.local/bin/op"; fi

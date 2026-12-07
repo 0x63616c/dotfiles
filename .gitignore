@@ -7,3 +7,4 @@
 id_*
 !*.pub
 __pycache__/
+switchboard/.build/
