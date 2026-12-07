@@ -88,15 +88,16 @@ in Google Chrome: in the profile a rule names (vov's domains go to the Virtual O
 login the vov tools need), anything else in Chrome's usual profile.
 
 - **Rules** live in `switchboard/config.json`, which chezmoi links to `~/.config/switchboard/config.json`. A rule
-  is a domain (it covers its subdomains) and a Chrome profile by the name Chrome shows for it; Switchboard re-reads
-  the file and Chrome's profile list for every link, and the panel flags a rule whose profile no longer exists. Editing rules in the menu bar panel writes the repo file, so the change shows in `git diff`
+  is a domain (it covers its subdomains) and a Chrome profile: the name Chrome shows (what the panel shows) and its
+  folder (`Profile 2`, what Chrome opens it by). Switchboard re-reads the file for every link. Editing rules in the menu bar panel writes the repo file, so the change shows in `git diff`
   ready to commit. The repo is public: rules hold domains and profile names, never account emails.
 - **Build:** `run_onchange_after_50-switchboard` builds it and installs it to `~/Applications/Switchboard.app`
   when its code changes; by hand, `switchboard/build.sh install`. `switchboard/build.sh test` runs its unit tests.
   Both use Xcode's toolchain, even from a Nix dev shell.
 - **Once per Mac:** open the panel (the branch icon in the menu bar) and click **Make default**, then confirm
-  macOS's prompt. Turn Switchboard on in System Settings → Privacy & Security → Full Disk Access (the panel's
-  button opens it): macOS blocks other apps from Chrome's profile list, which turns profile names into folders.
+  macOS's prompt. To pick profiles in the panel, turn Switchboard on in System Settings → Privacy & Security →
+  Full Disk Access (the panel's button opens it): macOS keeps Chrome's profile list from other apps. Routing
+  doesn't need it, since rules keep the folder.
   `build.sh` signs with this Mac's Developer ID (or Apple Development) identity, so the grant survives rebuilds.
 - **Debug:** `/usr/bin/log show --last 10m --predicate 'subsystem == "dev.0x63616c.switchboard"'` shows each link,
   the profile its rule named and the folder it resolved to. "Open at login" in the panel keeps the icon in the menu bar after a restart; without it,

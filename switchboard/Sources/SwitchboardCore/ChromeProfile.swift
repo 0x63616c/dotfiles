@@ -17,11 +17,6 @@ public struct ChromeProfile: Hashable, Identifiable, Sendable {
             .appending(path: "Library/Application Support/Google/Chrome/Local State")
     }
 
-    /// The folder of the profile Chrome shows as `name`. A folder name (`Profile 2`) is accepted too.
-    public static func directory(named name: String, in profiles: [ChromeProfile]) -> String? {
-        (profiles.first { $0.name == name } ?? profiles.first { $0.directory == name })?.directory
-    }
-
     /// The profiles listed in Chrome's `Local State` file, sorted by name.
     public static func list(localState: Data) throws -> [ChromeProfile] {
         try JSONDecoder().decode(LocalState.self, from: localState).profile.infoCache

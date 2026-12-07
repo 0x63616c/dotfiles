@@ -4,7 +4,7 @@ import Testing
 
 struct ConfigStoreTests {
     let directory: URL
-    let config = Config(rules: [Rule(domain: "example.dev", profile: "Profile 2")])
+    let config = Config(rules: [Rule(domain: "example.dev", profile: "Work", folder: "Profile 2")])
 
     init() throws {
         directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
@@ -31,7 +31,8 @@ struct ConfigStoreTests {
               "rules" : [
                 {
                   "domain" : "example.dev",
-                  "profile" : "Profile 2"
+                  "folder" : "Profile 2",
+                  "profile" : "Work"
                 }
               ]
             }

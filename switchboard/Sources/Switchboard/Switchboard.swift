@@ -30,23 +30,18 @@ final class Switchboard {
         opensAtLogin = SMAppService.mainApp.status == .enabled
     }
 
-    /// Opens a link in the profile its rule names. The config and Chrome's profiles are re-read first,
-    /// so edits made outside the app (a `git pull` in dotfiles, a renamed profile) apply to the next link.
+    /// Opens a link in the profile its rule names. The config is re-read first, so edits made outside
+    /// the app (a `git pull` in dotfiles) apply to the next link.
     func open(_ url: URL) {
         loadConfig()
-        loadProfiles()
-        let profile = config.profile(for: url)
-        let directory = profile.flatMap { ChromeProfile.directory(named: $0, in: profiles) }
-        log.notice("Rule profile: \(profile ?? "none", privacy: .public), folder: \(directory ?? "none", privacy: .public)")
-        if let profile, directory == nil {
-            problem = "No Chrome profile is named \(profile)."
-        }
+        let rule = config.rule(for: url)
+        log.notice("Rule: \(rule?.profile ?? "none", privacy: .public) (\(rule?.folder ?? "-", privacy: .public))")
         do {
-            try chrome.open(url, profile: directory)
+            try chrome.open(url, profile: rule?.folder)
         } catch {
             problem = error.localizedDescription
         }
-        recent.insert(RoutedLink(url: url, profile: profile), at: 0)
+        recent.insert(RoutedLink(url: url, profile: rule?.profile), at: 0)
         recent = Array(recent.prefix(8))
     }
 

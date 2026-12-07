@@ -27,8 +27,12 @@ struct RuleRow: View {
             Spacer()
             ProfilePicker(
                 selection: Binding(
-                    get: { rule.profile },
-                    set: { switchboard.set(Rule(domain: rule.domain, profile: $0)) }),
+                    get: { ChromeProfile(directory: rule.folder, name: rule.profile) },
+                    set: { profile in
+                        if let profile {
+                            switchboard.set(Rule(domain: rule.domain, chromeProfile: profile))
+                        }
+                    }),
                 profiles: switchboard.profiles)
             Button {
                 switchboard.remove(rule)
@@ -48,7 +52,7 @@ struct RuleRow: View {
 struct AddRuleRow: View {
     let switchboard: Switchboard
     @State private var typed = ""
-    @State private var profile = ""
+    @State private var profile: ChromeProfile?
 
     private var domain: String? { Rule.domain(from: typed) }
 
@@ -62,7 +66,7 @@ struct AddRuleRow: View {
                 Image(systemName: "plus")
             }
             .buttonStyle(.glass)
-            .disabled(domain == nil || profile.isEmpty)
+            .disabled(domain == nil || profile == nil)
         }
         .padding(.leading, 12)
         .padding(.trailing, 6)
@@ -73,34 +77,40 @@ struct AddRuleRow: View {
     }
 
     private func add() {
-        guard let domain, !profile.isEmpty else { return }
-        switchboard.set(Rule(domain: domain, profile: profile))
+        guard let domain, let profile else { return }
+        switchboard.set(Rule(domain: domain, chromeProfile: profile))
         typed = ""
     }
 
     private func pickFirstProfile() {
-        if profile.isEmpty, let first = switchboard.profiles.first {
-            profile = first.name
+        if profile == nil {
+            profile = switchboard.profiles.first
         }
     }
 }
 
-/// Chrome's profiles by the names Chrome shows, which is what a rule stores.
+/// Chrome's profiles by the names Chrome shows. The chosen profile stays listed even when Chrome's
+/// profile list can't be read.
 struct ProfilePicker: View {
-    @Binding var selection: String
+    @Binding var selection: ChromeProfile?
     let profiles: [ChromeProfile]
 
     var body: some View {
         Picker("Profile", selection: $selection) {
-            ForEach(profiles) { profile in
-                Text(profile.name).tag(profile.name)
+            ForEach(choices) { profile in
+                Text(profile.name).tag(Optional(profile))
             }
-            if !profiles.contains(where: { $0.name == selection }) {
-                Text(selection.isEmpty ? "Choose a profile" : selection).tag(selection)
+            if selection == nil {
+                Text("Choose a profile").tag(ChromeProfile?.none)
             }
         }
         .labelsHidden()
         .pickerStyle(.menu)
         .fixedSize()
+    }
+
+    private var choices: [ChromeProfile] {
+        guard let selection, !profiles.contains(selection) else { return profiles }
+        return profiles + [selection]
     }
 }

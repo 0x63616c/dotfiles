@@ -2,10 +2,12 @@
   "rules" : [
     {
       "domain" : "virtualoutfitvault.com",
+      "folder" : "Profile 2",
       "profile" : "Virtual Outfit Vault"
     },
     {
       "domain" : "virtualoutfitvault.dev",
+      "folder" : "Profile 2",
       "profile" : "Virtual Outfit Vault"
     }
   ]

@@ -1,7 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// macOS keeps Chrome's profile list from other apps until Switchboard has Full Disk Access.
+/// macOS keeps Chrome's profile list from other apps until Switchboard has Full Disk Access. Links still
+/// route without it (rules keep their profile's folder); only picking a profile needs the list.
 struct FullDiskAccessView: View {
     private let settings = URL(
         string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles")!
@@ -10,7 +11,7 @@ struct FullDiskAccessView: View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Switchboard can't read Chrome's profiles", systemImage: "lock.fill")
                 .font(.callout.weight(.semibold))
-            Text("Turn on Switchboard in Full Disk Access.")
+            Text("Links still open in the right profile. To pick profiles here, turn on Switchboard in Full Disk Access.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
             Button("Open Full Disk Access") { NSWorkspace.shared.open(settings) }

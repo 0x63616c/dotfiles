@@ -2,7 +2,7 @@ import Testing
 @testable import SwitchboardCore
 
 struct RuleTests {
-    let rule = Rule(domain: "example.dev", profile: "Profile 2")
+    let rule = Rule(domain: "example.dev", profile: "Work", folder: "Profile 2")
 
     @Test func matchesTheDomainAndItsSubdomains() {
         #expect(rule.matches(host: "example.dev"))
@@ -13,6 +13,11 @@ struct RuleTests {
     @Test func doesNotMatchOtherDomainsEndingTheSame() {
         #expect(!rule.matches(host: "notexample.dev"))
         #expect(!rule.matches(host: "example.dev.evil.com"))
+    }
+
+    @Test func takesItsProfileFromAChromeProfile() {
+        let rule = Rule(domain: "example.dev", chromeProfile: ChromeProfile(directory: "Profile 2", name: "Work"))
+        #expect(rule == Rule(domain: "example.dev", profile: "Work", folder: "Profile 2"))
     }
 
     @Test(arguments: [
