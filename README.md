@@ -88,9 +88,9 @@ in Google Chrome: in the profile a rule names (vov's domains go to the Virtual O
 login the vov tools need), anything else in Chrome's usual profile.
 
 - **Rules** live in `switchboard/config.json`, which chezmoi links to `~/.config/switchboard/config.json`. A rule
-  is a domain (it covers its subdomains) and a Chrome profile folder (`Profile 2`); Switchboard re-reads the file
-  for every link. Editing rules in the menu bar panel writes the repo file, so the change shows in `git diff`
-  ready to commit. The repo is public: rules hold domains and profile folders, never account emails.
+  is a domain (it covers its subdomains) and a Chrome profile by the name Chrome shows for it; Switchboard re-reads
+  the file and Chrome's profile list for every link, and the panel flags a rule whose profile no longer exists. Editing rules in the menu bar panel writes the repo file, so the change shows in `git diff`
+  ready to commit. The repo is public: rules hold domains and profile names, never account emails.
 - **Build:** `run_onchange_after_50-switchboard` builds it and installs it to `~/Applications/Switchboard.app`
   when its code changes; by hand, `switchboard/build.sh install`. `switchboard/build.sh test` runs its unit tests.
   Both use Xcode's toolchain, even from a Nix dev shell.

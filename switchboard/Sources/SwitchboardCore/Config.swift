@@ -8,7 +8,7 @@ public struct Config: Codable, Equatable, Sendable {
         self.rules = rules
     }
 
-    /// The Chrome profile folder a link opens in, or nil for Chrome's usual (last used) profile.
+    /// The name of the Chrome profile a link opens in, or nil for Chrome's usual (last used) profile.
     public func profile(for url: URL) -> String? {
         guard let host = url.host()?.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".")),
               !host.isEmpty

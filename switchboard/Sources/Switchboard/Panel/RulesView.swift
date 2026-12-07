@@ -80,12 +80,12 @@ struct AddRuleRow: View {
 
     private func pickFirstProfile() {
         if profile.isEmpty, let first = switchboard.profiles.first {
-            profile = first.directory
+            profile = first.name
         }
     }
 }
 
-/// Chrome's profiles by the names Chrome shows; the rule stores the folder.
+/// Chrome's profiles by the names Chrome shows, which is what a rule stores.
 struct ProfilePicker: View {
     @Binding var selection: String
     let profiles: [ChromeProfile]
@@ -93,9 +93,9 @@ struct ProfilePicker: View {
     var body: some View {
         Picker("Profile", selection: $selection) {
             ForEach(profiles) { profile in
-                Text(profile.name).tag(profile.directory)
+                Text(profile.name).tag(profile.name)
             }
-            if !profiles.contains(where: { $0.directory == selection }) {
+            if !profiles.contains(where: { $0.name == selection }) {
                 Text(selection.isEmpty ? "Choose a profile" : selection).tag(selection)
             }
         }

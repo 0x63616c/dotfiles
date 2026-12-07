@@ -17,21 +17,30 @@ final class Switchboard {
     private let store = ConfigStore.standard
     private let chrome = Chrome()
 
+    init() {
+        refresh()
+    }
+
     func refresh() {
         loadConfig()
-        profiles = (try? ChromeProfile.list(localState: Data(contentsOf: ChromeProfile.localStateURL))) ?? []
+        loadProfiles()
         let handler = NSWorkspace.shared.urlForApplication(toOpen: URL(string: "https://example.com")!)
         isDefaultBrowser = handler.flatMap { Bundle(url: $0)?.bundleIdentifier } == Bundle.main.bundleIdentifier
         opensAtLogin = SMAppService.mainApp.status == .enabled
     }
 
-    /// Opens a link in the profile its rule names. The config is re-read first, so edits made
-    /// outside the app (a \`git pull\` in dotfiles) apply to the next link.
+    /// Opens a link in the profile its rule names. The config and Chrome's profiles are re-read first,
+    /// so edits made outside the app (a `git pull` in dotfiles, a renamed profile) apply to the next link.
     func open(_ url: URL) {
         loadConfig()
+        loadProfiles()
         let profile = config.profile(for: url)
+        let directory = profile.flatMap { ChromeProfile.directory(named: $0, in: profiles) }
+        if let profile, directory == nil {
+            problem = "No Chrome profile is named \(profile)."
+        }
         do {
-            try chrome.open(url, profile: profile)
+            try chrome.open(url, profile: directory)
         } catch {
             problem = error.localizedDescription
         }
@@ -49,11 +58,6 @@ final class Switchboard {
         var next = config
         next.remove(domain: rule.domain)
         save(next)
-    }
-
-    func profileName(_ directory: String?) -> String {
-        guard let directory else { return "Chrome" }
-        return profiles.first { $0.directory == directory }?.name ?? directory
     }
 
     func makeDefaultBrowser() async {
@@ -79,6 +83,10 @@ final class Switchboard {
             problem = error.localizedDescription
         }
         opensAtLogin = SMAppService.mainApp.status == .enabled
+    }
+
+    private func loadProfiles() {
+        profiles = (try? ChromeProfile.list(localState: Data(contentsOf: ChromeProfile.localStateURL))) ?? []
     }
 
     private func loadConfig() {

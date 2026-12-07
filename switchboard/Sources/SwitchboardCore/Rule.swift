@@ -1,6 +1,6 @@
 import Foundation
 
-/// Sends links on `domain` and its subdomains to one Chrome profile, named by its folder (`Profile 2`).
+/// Sends links on `domain` and its subdomains to one Chrome profile, by the name Chrome shows for it.
 public struct Rule: Codable, Hashable, Identifiable, Sendable {
     public var domain: String
     public var profile: String

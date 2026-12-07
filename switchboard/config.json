@@ -2,11 +2,11 @@
   "rules" : [
     {
       "domain" : "virtualoutfitvault.com",
-      "profile" : "Profile 2"
+      "profile" : "Virtual Outfit Vault"
     },
     {
       "domain" : "virtualoutfitvault.dev",
-      "profile" : "Profile 2"
+      "profile" : "Virtual Outfit Vault"
     }
   ]
 }

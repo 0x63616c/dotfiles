@@ -18,6 +18,23 @@ struct ChromeProfileTests {
         ])
     }
 
+    let profiles = [
+        ChromeProfile(directory: "Default", name: "Personal"),
+        ChromeProfile(directory: "Profile 2", name: "Work"),
+    ]
+
+    @Test func findsAProfilesFolderByItsName() {
+        #expect(ChromeProfile.directory(named: "Work", in: profiles) == "Profile 2")
+    }
+
+    @Test func acceptsAFolderNameToo() {
+        #expect(ChromeProfile.directory(named: "Profile 2", in: profiles) == "Profile 2")
+    }
+
+    @Test func findsNoFolderForAnUnknownProfile() {
+        #expect(ChromeProfile.directory(named: "Gone", in: profiles) == nil)
+    }
+
     @Test func aFileWithoutProfilesIsAnError() {
         #expect(throws: (any Error).self) { try ChromeProfile.list(localState: Data("{}".utf8)) }
     }

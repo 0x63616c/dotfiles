@@ -13,7 +13,7 @@ struct RecentView: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Spacer()
-                        Text(switchboard.profileName(link.profile))
+                        Text(link.profile ?? "Chrome")
                             .foregroundStyle(.secondary)
                     }
                     .font(.callout)
