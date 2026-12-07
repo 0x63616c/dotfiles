@@ -95,7 +95,11 @@ login the vov tools need), anything else in Chrome's usual profile.
   when its code changes; by hand, `switchboard/build.sh install`. `switchboard/build.sh test` runs its unit tests.
   Both use Xcode's toolchain, even from a Nix dev shell.
 - **Once per Mac:** open the panel (the branch icon in the menu bar) and click **Make default**, then confirm
-  macOS's prompt. "Open at login" in the panel keeps the icon in the menu bar after a restart; without it,
+  macOS's prompt. Turn Switchboard on in System Settings → Privacy & Security → Full Disk Access (the panel's
+  button opens it): macOS blocks other apps from Chrome's profile list, which turns profile names into folders.
+  `build.sh` signs with this Mac's Developer ID (or Apple Development) identity, so the grant survives rebuilds.
+- **Debug:** `/usr/bin/log show --last 10m --predicate 'subsystem == "dev.0x63616c.switchboard"'` shows each link,
+  the profile its rule named and the folder it resolved to. "Open at login" in the panel keeps the icon in the menu bar after a restart; without it,
   Switchboard starts on the first link.
 
 ## Secrets

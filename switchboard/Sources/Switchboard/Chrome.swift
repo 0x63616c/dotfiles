@@ -18,9 +18,13 @@ struct Chrome {
         if let directory {
             configuration.createsNewApplicationInstance = true
             configuration.arguments = ["--profile-directory=\(directory)", url.absoluteString]
-            NSWorkspace.shared.openApplication(at: app, configuration: configuration)
+            NSWorkspace.shared.openApplication(at: app, configuration: configuration) { _, error in
+                if let error { log.error("Chrome did not open: \(error.localizedDescription, privacy: .public)") }
+            }
         } else {
-            NSWorkspace.shared.open([url], withApplicationAt: app, configuration: configuration)
+            NSWorkspace.shared.open([url], withApplicationAt: app, configuration: configuration) { _, error in
+                if let error { log.error("Chrome did not open: \(error.localizedDescription, privacy: .public)") }
+            }
         }
     }
 }

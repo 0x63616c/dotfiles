@@ -26,7 +26,11 @@ stage="$(mktemp -d)/Switchboard.app"
 mkdir -p "$stage/Contents/MacOS"
 cp "$here/Info.plist" "$stage/Contents/Info.plist"
 cp "$bin/Switchboard" "$stage/Contents/MacOS/Switchboard"
-codesign --force --sign - "$stage"
+# A real identity keeps the code signature stable across rebuilds, so macOS remembers the permission to read
+# Chrome's profile list; ad-hoc signing (no identity on this Mac) asks again after every build.
+identity="$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)"
+[ -n "$identity" ] || identity="$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development: .*\)"/\1/p' | head -1)"
+codesign --force --sign "${identity:--}" "$stage"
 
 if running; then
   osascript -e "tell application id \"$id\" to quit"

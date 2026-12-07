@@ -13,6 +13,9 @@ struct PanelView: View {
                 if !switchboard.recent.isEmpty {
                     RecentView(switchboard: switchboard)
                 }
+                if switchboard.cannotReadProfiles {
+                    FullDiskAccessView()
+                }
                 if let problem = switchboard.problem {
                     Label(problem, systemImage: "exclamationmark.triangle.fill")
                         .font(.callout)

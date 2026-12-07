@@ -11,6 +11,7 @@ final class Switchboard {
     private(set) var profiles: [ChromeProfile] = []
     private(set) var recent: [RoutedLink] = []
     private(set) var problem: String?
+    private(set) var cannotReadProfiles = false
     private(set) var isDefaultBrowser = false
     private(set) var opensAtLogin = false
 
@@ -36,6 +37,7 @@ final class Switchboard {
         loadProfiles()
         let profile = config.profile(for: url)
         let directory = profile.flatMap { ChromeProfile.directory(named: $0, in: profiles) }
+        log.notice("Rule profile: \(profile ?? "none", privacy: .public), folder: \(directory ?? "none", privacy: .public)")
         if let profile, directory == nil {
             problem = "No Chrome profile is named \(profile)."
         }
@@ -86,7 +88,14 @@ final class Switchboard {
     }
 
     private func loadProfiles() {
-        profiles = (try? ChromeProfile.list(localState: Data(contentsOf: ChromeProfile.localStateURL))) ?? []
+        do {
+            profiles = try ChromeProfile.list(localState: Data(contentsOf: ChromeProfile.localStateURL))
+            cannotReadProfiles = false
+        } catch {
+            log.error("Chrome's profiles did not load: \(String(describing: error), privacy: .public)")
+            profiles = []
+            cannotReadProfiles = true
+        }
     }
 
     private func loadConfig() {

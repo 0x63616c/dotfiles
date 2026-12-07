@@ -16,7 +16,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func openLink(_ event: NSAppleEventDescriptor, withReply reply: NSAppleEventDescriptor) {
         guard let text = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue,
               let url = URL(string: text)
-        else { return }
+        else {
+            log.error("Received a link event without a URL")
+            return
+        }
+        log.notice("Received a link to \(url.host() ?? "?", privacy: .public)")
         switchboard.open(url)
     }
 }
