@@ -8,6 +8,31 @@ alias c='claude --dangerously-skip-permissions'
 alias cr='c --resume'
 alias cm='CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude --dangerously-skip-permissions'
 
+# cl = claude-local but calls c (not /opt/homebrew/bin/claude directly)
+cl() {
+    export ANTHROPIC_BASE_URL=http://127.0.0.1:11434
+    export ANTHROPIC_AUTH_TOKEN=ollama
+    export ANTHROPIC_API_KEY=
+    local fast=${CLAUDE_LOCAL_MODEL:-qwen3.6-abliterated:35b-a3b}
+    local smart=${CLAUDE_LOCAL_SMART_MODEL:-qwen3.6-abliterated:27b}
+    local small=${CLAUDE_LOCAL_SMALL_MODEL:-qwen3.5:4b}
+    export ANTHROPIC_DEFAULT_SONNET_MODEL=$fast
+    export ANTHROPIC_DEFAULT_SONNET_MODEL_NAME="$fast (local)"
+    export ANTHROPIC_DEFAULT_SONNET_MODEL_DESCRIPTION="Fast local model, default"
+    export ANTHROPIC_DEFAULT_OPUS_MODEL=$smart
+    export ANTHROPIC_DEFAULT_OPUS_MODEL_NAME="$smart (local)"
+    export ANTHROPIC_DEFAULT_OPUS_MODEL_DESCRIPTION="Smarter, about 5x slower"
+    export ANTHROPIC_DEFAULT_HAIKU_MODEL=$small
+    export ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME="$small (local)"
+    export ANTHROPIC_DEFAULT_HAIKU_MODEL_DESCRIPTION="Background calls"
+    export CLAUDE_CODE_SUBAGENT_MODEL=$fast
+    export CLAUDE_CODE_ATTRIBUTION_HEADER=0
+    export CLAUDE_CODE_AUTO_MODE_SERVER=0
+    export CLAUDE_CODE_MAX_CONTEXT_TOKENS=98304
+    export CLAUDE_CONFIG_DIR=${CLAUDE_CONFIG_DIR:-$HOME/.claude-personal}
+    c --model sonnet "$@"
+}
+
 # History
 HISTFILE="$HOME/.zsh_history"
 HISTSIZE=50000
