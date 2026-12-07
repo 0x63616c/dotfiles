@@ -6,6 +6,7 @@
     { "name": "shared", "source": "./shared", "description": "Both profiles: profile line at session start, the claude-profiles skill" },
     { "name": "personal", "source": "./personal", "description": "Personal profile only" },
     { "name": "vov", "source": "./vov", "description": "vov profile only" },
-    { "name": "simple-view", "source": "./simple-view", "description": "/simple toggles a chat-only transcript: your messages and Claude's replies, no tool calls" }
+    { "name": "simple-view", "source": "./simple-view", "description": "/simple toggles a chat-only transcript: your messages and Claude's replies, no tool calls" },
+    { "name": "tok-speed", "source": "./tok-speed", "description": "Status line: tokens/sec, time to first token and prefill speed of the last model response" }
   ]
 }

@@ -1,0 +1,5 @@
+{
+  "name": "tok-speed",
+  "version": "0.1.0",
+  "description": "Shows tokens/sec, time to first token and prefill speed of the last model response in the status line"
+}

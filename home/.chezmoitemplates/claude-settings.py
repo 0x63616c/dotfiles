@@ -22,7 +22,7 @@ PLUGINS = {
         "rust-analyzer-lsp@claude-plugins-official",
         "swift-lsp@claude-plugins-official",
     ],
-    "personal": ["personal@dotfiles"],
+    "personal": ["personal@dotfiles", "tok-speed@dotfiles"],
     "vov": ["vov@dotfiles"],
 }
 
