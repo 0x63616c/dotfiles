@@ -35,6 +35,8 @@
 	<true/>
 	<key>brightnessControlEnabled</key>
 	<true/>
+	<key>brightnessDisplayNames</key>
+	<dict/>
 	<key>brightnessKeyStep</key>
 	<string>standard</string>
 	<key>brightnessKeysEnabled</key>
@@ -117,8 +119,16 @@
 	<false/>
 	<key>commandBarDisabledSources</key>
 	<string></string>
+	<key>commandBarEmojiApprovedShortcut</key>
+	<string></string>
+	<key>commandBarEmojiShortcut</key>
+	<string>control+command:49</string>
+	<key>commandBarEmojiShortcutEnabled</key>
+	<false/>
 	<key>commandBarEmojiSkinTone</key>
 	<string></string>
+	<key>commandBarEmojiTileSize</key>
+	<string>medium</string>
 	<key>commandBarFileIgnores</key>
 	<string></string>
 	<key>commandBarHidden</key>
@@ -195,6 +205,14 @@
 	<integer>4</integer>
 	<key>finderCutPasteShowHUD</key>
 	<true/>
+	<key>finderNewFileCustomItems</key>
+	<string>[]</string>
+	<key>finderNewFileEnabled</key>
+	<false/>
+	<key>finderNewFileItems</key>
+	<string></string>
+	<key>finderNewFileKinds</key>
+	<string>txt,md,docx,xlsx,pptx</string>
 	<key>finderPasteImageAsFile</key>
 	<false/>
 	<key>finderRenameEnabled</key>
@@ -635,6 +653,8 @@
 	<true/>
 	<key>notchCalendarExcluded</key>
 	<array/>
+	<key>notchCalendarJoinButton</key>
+	<false/>
 	<key>notchCalendarTimeLeft</key>
 	<false/>
 	<key>notchCalendarWeekNumbers</key>
@@ -659,6 +679,8 @@
 	<true/>
 	<key>notchCloseDelay</key>
 	<real>0.2</real>
+	<key>notchCloseOnPointerExit</key>
+	<false/>
 	<key>notchCommandBar</key>
 	<true/>
 	<key>notchCommandBarStyle</key>
@@ -723,6 +745,8 @@
 	<true/>
 	<key>notchKeyboardLightControlHidden</key>
 	<true/>
+	<key>notchLevelBelow</key>
+	<false/>
 	<key>notchLiquidGlassEnabled</key>
 	<false/>
 	<key>notchLiveEqualizer</key>
@@ -810,6 +834,12 @@
 	</data>
 	<key>notchQuickPanel</key>
 	<true/>
+	<key>notchRestingGlass</key>
+	<false/>
+	<key>notchRestingGlassFrost</key>
+	<real>1.0</real>
+	<key>notchRestingGlassTint</key>
+	<real>0.35</real>
 	<key>notchReturnHome</key>
 	<false/>
 	<key>notchScratchpad</key>
@@ -1135,7 +1165,13 @@
 	<key>screenOCRShortcutEnabled</key>
 	<false/>
 	<key>screenOCRShowCaptureMenuOnShortcut</key>
-	<true/>
+	<false/>
+	<key>screenQRShortcut</key>
+	<string>control+option+command:11</string>
+	<key>screenQRShortcutEnabled</key>
+	<false/>
+	<key>screenQRShowCaptureMenuOnShortcut</key>
+	<false/>
 	<key>screenshotAddToShelf</key>
 	<true/>
 	<key>screenshotAnnotationShadows</key>
@@ -1290,6 +1326,8 @@
 	<true/>
 	<key>shelfShakeToOpen</key>
 	<true/>
+	<key>shelfShiftToOpen</key>
+	<false/>
 	<key>shelfShortcut</key>
 	<string>control+option+shift+command:2</string>
 	<key>shelfShortcutAddsFinderSelection</key>
