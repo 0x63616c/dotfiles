@@ -88,7 +88,10 @@ in Google Chrome: in the profile a rule names (vov's domains go to the Virtual O
 login the vov tools need), anything else in Chrome's usual profile.
 
 - **Rules** live in `switchboard/config.json`, which chezmoi links to `~/.config/switchboard/config.json`. A rule
-  is a domain (it covers its subdomains) and a Chrome profile: the name Chrome shows (what the panel shows) and its
+  is a domain (it covers its subdomains), optionally a `path` that narrows it to links at or under that path (whole
+  segments, any case: `github.com` + `/virtual-outfit-vault` sends only that GitHub org to the vov profile; type
+  `github.com/virtual-outfit-vault` in the panel), and a Chrome profile. When several rules match, the longest path
+  wins, then the first. The profile is the name Chrome shows (what the panel shows) and its
   folder (`Profile 2`, what Chrome opens it by). Switchboard re-reads the file for every link. Editing rules in the menu bar panel writes the repo file, so the change shows in `git diff`
   ready to commit. The repo is public: rules hold domains and profile names, never account emails.
 - **Build:** `run_onchange_after_50-switchboard` builds it and installs it to `~/Applications/Switchboard.app`

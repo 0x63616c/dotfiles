@@ -42,9 +42,31 @@ struct ConfigTests {
         #expect(next.rules == [tickets, work, other])
     }
 
-    @Test func removesARuleByDomain() {
+    @Test func removesARuleByID() {
         var next = config
-        next.remove(domain: "example.dev")
+        next.remove(id: "example.dev")
         #expect(next.rules == [tickets])
+    }
+
+    @Test func aRuleWithAPathTakesOnlyLinksUnderIt() {
+        let github = Rule(domain: "github.com", profile: "Personal", folder: "Default")
+        let org = Rule(domain: "github.com", path: "/virtual-outfit-vault", profile: "Work", folder: "Profile 2")
+        // The narrower rule wins wherever it sits in the list.
+        for config in [Config(rules: [github, org]), Config(rules: [org, github])] {
+            #expect(config.rule(for: URL(string: "https://github.com/Virtual-Outfit-Vault/vov/pull/7")!) == org)
+            #expect(config.rule(for: URL(string: "https://github.com/virtual-outfit-vault")!) == org)
+            #expect(config.rule(for: URL(string: "https://github.com/0x63616c/dotfiles")!) == github)
+            #expect(config.rule(for: URL(string: "https://github.com/")!) == github)
+        }
+        #expect(Config(rules: [org]).rule(for: URL(string: "https://github.com/0x63616c/dotfiles")!) == nil)
+    }
+
+    @Test func aDomainRuleAndAPathRuleOnTheSameDomainAreSeparateRules() {
+        var next = Config(rules: [Rule(domain: "github.com", profile: "Personal", folder: "Default")])
+        let org = Rule(domain: "github.com", path: "/org", profile: "Work", folder: "Profile 2")
+        next.set(org)
+        #expect(next.rules.count == 2)
+        next.remove(id: org.id)
+        #expect(next.rules == [Rule(domain: "github.com", profile: "Personal", folder: "Default")])
     }
 }

@@ -21,7 +21,7 @@ struct RuleRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(rule.domain)
+            Text(rule.label)
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer()
@@ -30,7 +30,7 @@ struct RuleRow: View {
                     get: { ChromeProfile(directory: rule.folder, name: rule.profile) },
                     set: { profile in
                         if let profile {
-                            switchboard.set(Rule(domain: rule.domain, chromeProfile: profile))
+                            switchboard.set(Rule(domain: rule.domain, path: rule.path, chromeProfile: profile))
                         }
                     }),
                 profiles: switchboard.profiles)
@@ -54,11 +54,11 @@ struct AddRuleRow: View {
     @State private var typed = ""
     @State private var profile: ChromeProfile?
 
-    private var domain: String? { Rule.domain(from: typed) }
+    private var target: (domain: String, path: String?)? { Rule.target(from: typed) }
 
     var body: some View {
         HStack(spacing: 8) {
-            TextField("Add a domain", text: $typed)
+            TextField("Add a domain or domain/path", text: $typed)
                 .textFieldStyle(.plain)
                 .onSubmit(add)
             ProfilePicker(selection: $profile, profiles: switchboard.profiles)
@@ -66,7 +66,7 @@ struct AddRuleRow: View {
                 Image(systemName: "plus")
             }
             .buttonStyle(.glass)
-            .disabled(domain == nil || profile == nil)
+            .disabled(target == nil || profile == nil)
         }
         .padding(.leading, 12)
         .padding(.trailing, 6)
@@ -77,8 +77,8 @@ struct AddRuleRow: View {
     }
 
     private func add() {
-        guard let domain, let profile else { return }
-        switchboard.set(Rule(domain: domain, chromeProfile: profile))
+        guard let target, let profile else { return }
+        switchboard.set(Rule(domain: target.domain, path: target.path, chromeProfile: profile))
         typed = ""
     }
 

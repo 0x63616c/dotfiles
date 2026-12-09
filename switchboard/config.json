@@ -9,6 +9,12 @@
       "domain" : "virtualoutfitvault.dev",
       "folder" : "Profile 2",
       "profile" : "Virtual Outfit Vault"
+    },
+    {
+      "domain" : "github.com",
+      "folder" : "Profile 2",
+      "path" : "/virtual-outfit-vault",
+      "profile" : "Virtual Outfit Vault"
     }
   ]
 }

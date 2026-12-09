@@ -53,7 +53,7 @@ final class Switchboard {
 
     func remove(_ rule: Rule) {
         var next = config
-        next.remove(domain: rule.domain)
+        next.remove(id: rule.id)
         save(next)
     }
 
