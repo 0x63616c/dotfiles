@@ -81,6 +81,20 @@ Git failures stop the run without guessing merge state. A file lock prevents
 overlapping runs. To stop scheduling, run
 `launchctl bootout gui/$(id -u)/dev.0x63616c.worktree-cleanup`.
 
+## Memory watch
+
+`mac-memory-watch` runs every 5 minutes (LaunchAgent `dev.0x63616c.mac-memory-watch`, as you, no sudo). It reads
+memory pressure, swap used, fseventsd's footprint, the booted Simulators (and what each one's processes use) and the
+five biggest processes, and posts a notification when pressure is warning or critical, swap is over 16 GB,
+fseventsd is over 2 GB, or more than 3 Simulators are booted (thresholds at the top of the script). Each notification
+names the fix, e.g. `sudo kill <pid>` for fseventsd; the same cause repeats at most hourly unless it gets 25% worse.
+It never fixes anything itself.
+
+State is `~/.local/state/mac-memory/state.json` (readings, causes, level) with a one-line-per-run `log` beside it.
+The shared Claude plugin's SessionStart hook runs `mac-memory-watch hint`, which warns a new session to hold off
+heavy builds while the state is fresh and not normal. Try a notification without touching the real state:
+`MAC_MEMORY_WATCH_STATE=$(mktemp -d) MAC_MEMORY_WATCH_SWAP_GB=0,0 mac-memory-watch`.
+
 ## Switchboard
 
 `switchboard/` is a small menu bar app (Swift, SwiftUI) set as the Mac's default browser. It opens every link

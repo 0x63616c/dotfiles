@@ -43,6 +43,12 @@ assert p["StartCalendarInterval"] == {"Minute": 0}
 assert p["RunAtLoad"] is False
 assert p["ProgramArguments"][-1].endswith("/.local/bin/claude-warmup")
 assert (dest / ".local/bin/claude-warmup").stat().st_mode & 0o111
+agent = dest / "Library/LaunchAgents/dev.0x63616c.mac-memory-watch.plist"
+p = plistlib.loads(agent.read_bytes())
+assert p["Label"] == "dev.0x63616c.mac-memory-watch"
+assert p["StartInterval"] == 300 and p["RunAtLoad"] is True
+assert p["ProgramArguments"][-1].endswith("/.local/bin/mac-memory-watch")
+assert (dest / ".local/bin/mac-memory-watch").stat().st_mode & 0o111
 PY
 if command -v shellcheck >/dev/null 2>&1; then shellcheck -s sh "$dest/.local/bin/claude-warmup"; fi
 sh -n "$dest/.local/bin/claude-warmup"
@@ -134,7 +140,17 @@ done
 hook="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["hooks"]["SessionStart"][0]["hooks"][0]["command"])' "$repo/claude-plugins/shared/hooks/hooks.json")"
 out="$(HOME="$dest" CLAUDE_CONFIG_DIR="$dest/.claude-vov" CLAUDE_PLUGIN_ROOT="$repo/claude-plugins/shared" /bin/sh -c "$hook")"
 case "$out" in "Claude profile: vov "*) ;; *) echo "FAIL: SessionStart hook command as Claude runs it: $out" >&2; exit 1 ;; esac
-if command -v shellcheck >/dev/null 2>&1; then shellcheck -s sh "$dest/.local/bin/claude-statusline" "$repo/claude-plugins/shared/hooks/profile.sh"; fi
+# Memory hook, as Claude runs it: silent without a watcher or with a normal state, the warning with a fresh bad one.
+hook="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["hooks"]["SessionStart"][1]["hooks"][0]["command"])' "$repo/claude-plugins/shared/hooks/hooks.json")"
+mkdir -p "$dest/mem"
+memhook() { HOME="$1" MAC_MEMORY_WATCH_STATE="$dest/mem" CLAUDE_PLUGIN_ROOT="$repo/claude-plugins/shared" /bin/sh -c "$hook"; }
+[ -z "$(memhook "$dest/stub-home")" ] || { echo "FAIL: memory hook not silent without the watcher" >&2; exit 1; }
+now="$(date +%s)"
+printf '{"epoch": %s, "level": "normal", "causes": []}' "$now" >"$dest/mem/state.json"
+[ -z "$(memhook "$dest")" ] || { echo "FAIL: memory hook not silent when normal" >&2; exit 1; }
+printf '{"epoch": %s, "level": "critical", "causes": [{"message": "fseventsd is 66 GB; run: sudo kill 1"}]}' "$now" >"$dest/mem/state.json"
+case "$(memhook "$dest")" in *"short of memory (critical"*"sudo kill 1"*) ;; *) echo "FAIL: memory hook did not warn" >&2; exit 1 ;; esac
+if command -v shellcheck >/dev/null 2>&1; then shellcheck -s sh "$dest/.local/bin/claude-statusline" "$repo/claude-plugins/shared/hooks/profile.sh" "$repo/claude-plugins/shared/hooks/memory.sh"; fi
 for f in "$repo"/claude-plugins/.claude-plugin/marketplace.json "$repo"/claude-plugins/*/.claude-plugin/plugin.json "$repo"/claude-plugins/*/hooks/hooks.json; do
   python3 -m json.tool "$f" >/dev/null || { echo "FAIL: $f is not valid JSON" >&2; exit 1; }
 done
