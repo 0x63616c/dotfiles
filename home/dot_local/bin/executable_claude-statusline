@@ -1,12 +1,16 @@
 #!/bin/sh
 # Claude Code status line for both profiles (settings.json statusLine, set by home/.chezmoitemplates/claude-settings.py).
-# Reads the session JSON on stdin; prints one line: profile, folder, branch, model, context, cache, usage limits.
+# Reads the session JSON on stdin; prints code mode, profile, folder, branch, model and context on one line,
+# then the cache and usage limits on a second line.
 input=$(cat)
 j() { printf %s "$input" | jq -r "$1 // empty" 2>/dev/null; }
 col() { if [ "$1" -ge 80 ]; then printf 31; elif [ "$1" -ge 50 ]; then printf 33; else printf 32; fi; }
 sep() { printf ' \033[2m│\033[0m '; }
-# row LABEL [COUNTDOWN]: a separator, the label, then the countdown (dim) when given.
-row() { sep; printf '%s ' "$1"; [ -n "$2" ] && printf '\033[2m(%s)\033[0m ' "$2"; return 0; }
+# sep2: separator for the second line: a newline before its first item, a separator before the rest.
+nl=1
+sep2() { if [ -n "$nl" ]; then printf '\n'; nl=''; else sep; fi; }
+# row LABEL [COUNTDOWN]: a second-line separator, the label, then the countdown (dim) when given.
+row() { sep2; printf '%s ' "$1"; [ -n "$2" ] && printf '\033[2m(%s)\033[0m ' "$2"; return 0; }
 # dur SECS: two most significant units: "2d 4h", "3h 12m", "45m", "30s" (a zero second unit is dropped).
 dur() { if [ "$1" -ge 86400 ]; then printf '%sd' $(($1 / 86400)); [ $(($1 % 86400 / 3600)) -gt 0 ] && printf ' %sh' $(($1 % 86400 / 3600))
   elif [ "$1" -ge 3600 ]; then printf '%sh' $(($1 / 3600)); [ $(($1 % 3600 / 60)) -gt 0 ] && printf ' %sm' $(($1 % 3600 / 60))
@@ -22,6 +26,8 @@ lim() { p=$(j ".rate_limits.$1.used_percentage"); [ -n "$p" ] || return 0; p=$(p
   row "$2" "$rl, $e%"; printf '\033[%sm%s%%\033[0m' "$c" "$p"; return 0; }
 # tok N: token count as "96k" or "1M" / "1.5M".
 tok() { if [ "$1" -ge 1000000 ]; then if [ $(($1 % 1000000)) -ge 100000 ]; then printf '%s.%sM' $(($1 / 1000000)) $(($1 % 1000000 / 100000)); else printf '%sM' $(($1 / 1000000)); fi; else printf '%sk' $(($1 / 1000)); fi; }
+# Golden "(cm)" first while experimental code mode is on (the `cm` alias in .zshrc turns it on; `c` turns it off).
+case "$CLAUDE_CODE_EXPERIMENTAL_CODE_MODE" in 1|true|TRUE|True|yes|on) printf '\033[1;38;5;220m(cm)\033[0m ' ;; esac
 dir=$(j '.workspace.current_dir // .cwd'); [ -n "$dir" ] || dir=$PWD
 br=$(git --no-optional-locks -C "$dir" symbolic-ref --short -q HEAD 2>/dev/null)
 # Profile: NAME only when CLAUDE_CONFIG_DIR is exactly ~/.claude-NAME. [personal] dim, any other profile ([vov])
@@ -51,9 +57,9 @@ os=$(j .output_style.name); [ -n "$os" ] && [ "$os" != default ] && { sep; print
 if [ "$(j .prompt_cache.warm)" = true ] && ex=$(j .prompt_cache.expires_at) && [ -n "$ex" ]; then
   cl=$((${ex%%.*} - $(date +%s))); [ "$cl" -lt 0 ] && cl=0; case "$(j .prompt_cache.ttl)" in 5m) tt=300 ;; *) tt=3600 ;; esac
   cr=$((cl * 100 / tt)); [ "$cr" -gt 100 ] && cr=100; if [ "$cr" -ge 40 ]; then cc=32; elif [ "$cr" -ge 15 ]; then cc=33; else cc=31; fi
-  at=$({ /bin/date -r "${ex%%.*}" '+%-I:%M%p' 2>/dev/null || date -d "@${ex%%.*}" '+%-I:%M%p'; } | tr '[:upper:]' '[:lower:]'); sep; printf '⛁ \033[%sm%s\033[0m \033[2m%s\033[0m' "$cc" "$(dur "$cl")" "$at"
+  at=$({ /bin/date -r "${ex%%.*}" '+%-I:%M%p' 2>/dev/null || date -d "@${ex%%.*}" '+%-I:%M%p'; } | tr '[:upper:]' '[:lower:]'); sep2; printf '⛁ \033[%sm%s\033[0m \033[2m%s\033[0m' "$cc" "$(dur "$cl")" "$at"
 elif [ "$(j .prompt_cache.caching_observed)" = true ]; then
-  rc=$(j .prompt_cache.recache_tokens_if_cold); sep; printf '⛁ \033[2mcold'; [ -n "$rc" ] && printf ' %s' "$(tok "$rc")"; printf '\033[0m'
+  rc=$(j .prompt_cache.recache_tokens_if_cold); sep2; printf '⛁ \033[2mcold'; [ -n "$rc" ] && printf ' %s' "$(tok "$rc")"; printf '\033[0m'
 fi
 lim five_hour 5h 18000
 lim seven_day 7d 604800

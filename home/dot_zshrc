@@ -3,8 +3,9 @@
 
 # Aliases
 alias reload='source "$HOME/.zshrc"'
-# Claude sessions launched via c bypass permission prompts.
-alias c='claude --dangerously-skip-permissions'
+# Claude sessions launched via c bypass permission prompts; cm is the same in experimental code mode. c sets the
+# variable to 0 rather than leaving it out, so code mode also stays off when started from a code-mode session's shell.
+alias c='CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0 claude --dangerously-skip-permissions'
 alias cr='c --resume'
 alias cm='CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude --dangerously-skip-permissions'
 
