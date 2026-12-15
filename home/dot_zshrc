@@ -8,6 +8,8 @@ alias reload='source "$HOME/.zshrc"'
 alias c='CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0 claude --dangerously-skip-permissions'
 alias cr='c --resume'
 alias cm='CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude --dangerously-skip-permissions'
+# Antigravity sessions launched via a bypass permission prompts, matching c.
+alias a='agy --dangerously-skip-permissions'
 
 # cl = claude-local but calls c (not /opt/homebrew/bin/claude directly)
 cl() {
