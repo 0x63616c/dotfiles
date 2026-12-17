@@ -1,9 +1,16 @@
 {
-  "description": "Tell Claude which profile this session runs on, and warn it when the Mac is short of memory",
+  "description": "Tell Claude which profile this session runs on",
   "hooks": {
     "SessionStart": [
-      { "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/profile.sh\"", "timeout": 5 }] },
-      { "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/memory.sh\"", "timeout": 5 }] }
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/profile.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }

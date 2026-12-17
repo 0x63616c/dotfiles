@@ -1,0 +1,8 @@
+#!/bin/sh
+# Remove the fseventsd reaper LaunchDaemon. Run: sudo ~/.local/share/chezmoi/system/fseventsd-reaper/uninstall
+set -eu
+[ "$(id -u)" = 0 ] || { echo "uninstall: run with sudo" >&2; exit 1; }
+label=dev.0x63616c.fseventsd-reaper
+launchctl bootout "system/$label" >/dev/null 2>&1 || true
+rm -f "/Library/LaunchDaemons/$label.plist" /usr/local/libexec/fseventsd-reaper
+echo "fseventsd reaper removed"

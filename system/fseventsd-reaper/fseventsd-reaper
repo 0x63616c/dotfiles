@@ -1,0 +1,45 @@
+#!/bin/sh
+# Restart fseventsd once its memory footprint passes a limit. A macOS bug lets it grow without bound under heavy file
+# churn (tens of GB in a day); launchd restarts it at once at ~10 MB. Runs as root every 5 minutes from the LaunchDaemon
+# dev.0x63616c.fseventsd-reaper. See README.md#fseventsd-reaper.
+#   fseventsd-reaper            check, and restart it if over the limit
+#   fseventsd-reaper to-mb 6.7G print a size from top's MEM column in MB (for tests)
+# Env: FSEVENTSD_REAPER_LIMIT_MB (default 2048), FSEVENTSD_REAPER_LOG, FSEVENTSD_REAPER_DRY_RUN=1 (say, don't kill),
+# FSEVENTSD_REAPER_MEM (use this MEM value instead of reading top, for tests).
+set -eu
+exe=/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+limit_mb=${FSEVENTSD_REAPER_LIMIT_MB:-2048}
+log=${FSEVENTSD_REAPER_LOG:-/var/log/fseventsd-reaper.log}
+
+to_mb() {
+  v=${1%[+-]}
+  case $v in
+    *B) echo 0 ;;
+    *K) awk -v n="${v%K}" 'BEGIN { printf "%d\n", n / 1024 }' ;;
+    *M) awk -v n="${v%M}" 'BEGIN { printf "%d\n", n }' ;;
+    *G) awk -v n="${v%G}" 'BEGIN { printf "%d\n", n * 1024 }' ;;
+    *T) awk -v n="${v%T}" 'BEGIN { printf "%d\n", n * 1048576 }' ;;
+    *) echo "fseventsd-reaper: can't read size '$1'" >&2; return 1 ;;
+  esac
+}
+
+say() { printf '%s %s\n' "$(date '+%Y-%m-%dT%H:%M:%S%z')" "$*" >>"$log"; }
+
+if [ "${1:-}" = to-mb ]; then to_mb "$2"; exit; fi
+
+pid=$(ps -axo pid=,comm= | awk -v e="$exe" '$2 == e { print $1; exit }')
+[ -n "$pid" ] || exit 0
+mem=${FSEVENTSD_REAPER_MEM:-$(top -l 1 -pid "$pid" -stats mem | tail -1)}
+mb=$(to_mb "$mem")
+[ "$mb" -gt "$limit_mb" ] || exit 0
+
+if [ "${FSEVENTSD_REAPER_DRY_RUN:-}" = 1 ]; then
+  echo "would restart fseventsd pid=$pid footprint=${mb}MB limit=${limit_mb}MB"
+  exit 0
+fi
+kill -TERM "$pid"
+i=0
+while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 10 ]; do sleep 1; i=$((i + 1)); done
+how=TERM
+if kill -0 "$pid" 2>/dev/null; then kill -KILL "$pid"; how=KILL; fi
+say "restarted fseventsd pid=$pid footprint=${mb}MB limit=${limit_mb}MB signal=$how"

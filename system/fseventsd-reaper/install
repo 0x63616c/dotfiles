@@ -1,0 +1,14 @@
+#!/bin/sh
+# Install (or update) the fseventsd reaper as a root LaunchDaemon. Run: sudo ~/.local/share/chezmoi/system/fseventsd-reaper/install
+# Copies are root-owned so nothing writable by the user runs as root. Idempotent.
+set -eu
+[ "$(id -u)" = 0 ] || { echo "install: run with sudo" >&2; exit 1; }
+here=$(cd "$(dirname "$0")" && pwd)
+label=dev.0x63616c.fseventsd-reaper
+plutil -lint "$here/$label.plist" >/dev/null
+install -d -o root -g wheel -m 0755 /usr/local/libexec
+install -o root -g wheel -m 0755 "$here/fseventsd-reaper" /usr/local/libexec/fseventsd-reaper
+install -o root -g wheel -m 0644 "$here/$label.plist" "/Library/LaunchDaemons/$label.plist"
+launchctl bootout "system/$label" >/dev/null 2>&1 || true
+launchctl bootstrap system "/Library/LaunchDaemons/$label.plist"
+echo "fseventsd reaper installed ($label); log: /var/log/fseventsd-reaper.log"

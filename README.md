@@ -81,19 +81,18 @@ Git failures stop the run without guessing merge state. A file lock prevents
 overlapping runs. To stop scheduling, run
 `launchctl bootout gui/$(id -u)/dev.0x63616c.worktree-cleanup`.
 
-## Memory watch
+## fseventsd reaper
 
-`mac-memory-watch` runs every 5 minutes (LaunchAgent `dev.0x63616c.mac-memory-watch`, as you, no sudo). It reads
-memory pressure, swap used, fseventsd's footprint, the booted Simulators (and what each one's processes use) and the
-five biggest processes, and posts a notification when pressure is warning or critical, swap is over 16 GB,
-fseventsd is over 2 GB, or more than 3 Simulators are booted (thresholds at the top of the script). Each notification
-names the fix, e.g. `sudo kill <pid>` for fseventsd; the same cause repeats at most hourly unless it gets 25% worse.
-It never fixes anything itself.
+fseventsd (macOS's file-change log, which Spotlight, Time Machine and file watchers read) has a bug: under heavy file
+churn it can stop freeing memory and grow by GBs an hour (66 GB on 2026-12-10, 29 GB on 2026-12-16; Apple's own budget
+for it is 30 MB). Killing it is safe: launchd restarts it at once at ~10 MB.
 
-State is `~/.local/state/mac-memory/state.json` (readings, causes, level) with a one-line-per-run `log` beside it.
-The shared Claude plugin's SessionStart hook runs `mac-memory-watch hint`, which warns a new session to hold off
-heavy builds while the state is fresh and not normal. Try a notification without touching the real state:
-`MAC_MEMORY_WATCH_STATE=$(mktemp -d) MAC_MEMORY_WATCH_SWAP_GB=0,0 mac-memory-watch`.
+`system/fseventsd-reaper/fseventsd-reaper` runs as root every 5 minutes (LaunchDaemon
+`dev.0x63616c.fseventsd-reaper`) and restarts fseventsd once its footprint passes 2 GB, logging each restart to
+`/var/log/fseventsd-reaper.log`. Root-owned copies live in `/usr/local/libexec` and `/Library/LaunchDaemons`, so
+nothing the user can write runs as root. chezmoi never runs sudo: install or update with
+`sudo ~/.local/share/chezmoi/system/fseventsd-reaper/install` (the `47-fseventsd-reaper` script says when it's needed),
+remove with `.../uninstall`. A file watcher started before a restart may miss changes until it restarts.
 
 ## Switchboard
 

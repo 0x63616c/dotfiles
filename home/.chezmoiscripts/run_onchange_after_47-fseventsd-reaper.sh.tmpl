@@ -1,0 +1,18 @@
+#!/bin/sh
+# reaper: {{ include "../system/fseventsd-reaper/fseventsd-reaper" | sha256sum }}
+# daemon: {{ include "../system/fseventsd-reaper/dev.0x63616c.fseventsd-reaper.plist" | sha256sum }}
+# Retire the old mac-memory-watch LaunchAgent (replaced by the reaper), then check the reaper's root LaunchDaemon is
+# installed and current. Installing needs sudo, which chezmoi apply never runs: it says the command instead.
+set -eu
+uid="$(id -u)"
+launchctl bootout "gui/$uid/dev.0x63616c.mac-memory-watch" >/dev/null 2>&1 || true
+rm -f "$HOME/Library/LaunchAgents/dev.0x63616c.mac-memory-watch.plist" "$HOME/.local/bin/mac-memory-watch" \
+  "$HOME/Library/Logs/mac-memory-watch.launchd.log"
+rm -rf "$HOME/.local/state/mac-memory"
+src="{{ joinPath .chezmoi.sourceDir ".." "system" "fseventsd-reaper" }}"
+if cmp -s "$src/fseventsd-reaper" /usr/local/libexec/fseventsd-reaper &&
+  cmp -s "$src/dev.0x63616c.fseventsd-reaper.plist" /Library/LaunchDaemons/dev.0x63616c.fseventsd-reaper.plist; then
+  echo "fseventsd reaper is installed and current."
+else
+  echo "fseventsd reaper is missing or stale; run: sudo $src/install" >&2
+fi
