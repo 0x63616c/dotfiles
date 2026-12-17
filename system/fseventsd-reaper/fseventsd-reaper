@@ -1,14 +1,19 @@
 #!/bin/sh
-# Restart fseventsd once its memory footprint passes a limit. A macOS bug lets it grow without bound under heavy file
-# churn (tens of GB in a day); launchd restarts it at once at ~10 MB. Runs as root every 5 minutes from the LaunchDaemon
-# dev.0x63616c.fseventsd-reaper. See README.md#fseventsd-reaper.
+# Restart fseventsd when it has grown, at a moment that costs nothing. A macOS bug lets it grow without bound (tens of GB
+# in a day); launchd restarts it at once at ~10 MB. But a restart silently deafens every file watcher already running
+# (Tilt, editors, rust-analyzer): their streams get no more events and no rescan signal. So it restarts past the soft
+# limit only while nothing is likely watching (Mac idle, no Tilt), and past the hard limit regardless, before memory runs
+# out. Runs as root every 5 minutes from the LaunchDaemon dev.0x63616c.fseventsd-reaper. See README.md#fseventsd-reaper.
 #   fseventsd-reaper            check, and restart it if over the limit
 #   fseventsd-reaper to-mb 6.7G print a size from top's MEM column in MB (for tests)
-# Env: FSEVENTSD_REAPER_LIMIT_MB (default 2048), FSEVENTSD_REAPER_LOG, FSEVENTSD_REAPER_DRY_RUN=1 (say, don't kill),
-# FSEVENTSD_REAPER_MEM (use this MEM value instead of reading top, for tests).
+# Env: FSEVENTSD_REAPER_SOFT_MB (default 1024), FSEVENTSD_REAPER_HARD_MB (default 8192), FSEVENTSD_REAPER_IDLE_S (default
+# 1200), FSEVENTSD_REAPER_LOG, FSEVENTSD_REAPER_DRY_RUN=1 (say, don't kill); for tests FSEVENTSD_REAPER_MEM (top's MEM
+# value), FSEVENTSD_REAPER_IDLE (seconds idle) and FSEVENTSD_REAPER_TILT (1 if Tilt runs).
 set -eu
 exe=/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
-limit_mb=${FSEVENTSD_REAPER_LIMIT_MB:-2048}
+soft_mb=${FSEVENTSD_REAPER_SOFT_MB:-1024}
+hard_mb=${FSEVENTSD_REAPER_HARD_MB:-8192}
+idle_need=${FSEVENTSD_REAPER_IDLE_S:-1200}
 log=${FSEVENTSD_REAPER_LOG:-/var/log/fseventsd-reaper.log}
 
 to_mb() {
@@ -31,10 +36,19 @@ pid=$(ps -axo pid=,comm= | awk -v e="$exe" '$2 == e { print $1; exit }')
 [ -n "$pid" ] || exit 0
 mem=${FSEVENTSD_REAPER_MEM:-$(top -l 1 -pid "$pid" -stats mem | tail -1)}
 mb=$(to_mb "$mem")
-[ "$mb" -gt "$limit_mb" ] || exit 0
+[ "$mb" -gt "$soft_mb" ] || exit 0
+
+if [ "$mb" -gt "$hard_mb" ]; then
+  why=hard
+else
+  idle=${FSEVENTSD_REAPER_IDLE:-$(ioreg -c IOHIDSystem | awk '/HIDIdleTime/ { print int($NF / 1000000000); exit }')}
+  tilt=${FSEVENTSD_REAPER_TILT:-$(ps -axo comm= | awk -F/ '$NF == "tilt" { n = 1 } END { print n + 0 }')}
+  [ "$idle" -ge "$idle_need" ] && [ "$tilt" = 0 ] || exit 0
+  why="soft idle=${idle}s"
+fi
 
 if [ "${FSEVENTSD_REAPER_DRY_RUN:-}" = 1 ]; then
-  echo "would restart fseventsd pid=$pid footprint=${mb}MB limit=${limit_mb}MB"
+  echo "would restart fseventsd pid=$pid footprint=${mb}MB ($why)"
   exit 0
 fi
 kill -TERM "$pid"
@@ -42,4 +56,4 @@ i=0
 while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 10 ]; do sleep 1; i=$((i + 1)); done
 how=TERM
 if kill -0 "$pid" 2>/dev/null; then kill -KILL "$pid"; how=KILL; fi
-say "restarted fseventsd pid=$pid footprint=${mb}MB limit=${limit_mb}MB signal=$how"
+say "restarted fseventsd pid=$pid footprint=${mb}MB ($why) signal=$how"

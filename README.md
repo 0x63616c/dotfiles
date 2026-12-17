@@ -87,12 +87,15 @@ fseventsd (macOS's file-change log, which Spotlight, Time Machine and file watch
 churn it can stop freeing memory and grow by GBs an hour (66 GB on 2026-12-10, 29 GB on 2026-12-16; Apple's own budget
 for it is 30 MB). Killing it is safe: launchd restarts it at once at ~10 MB.
 
-`system/fseventsd-reaper/fseventsd-reaper` runs as root every 5 minutes (LaunchDaemon
-`dev.0x63616c.fseventsd-reaper`) and restarts fseventsd once its footprint passes 2 GB, logging each restart to
+A restart has a cost: every file watcher already running (Tilt, editors, rust-analyzer, Xcode) silently goes deaf.
+Measured 2026-12-16: a stream opened before the restart got no more events and no rescan flag; new streams worked after
+~40 s, with event IDs starting again from 0. So `system/fseventsd-reaper/fseventsd-reaper` runs as root every 5 minutes
+(LaunchDaemon `dev.0x63616c.fseventsd-reaper`) and restarts fseventsd past 1 GB only while the Mac has been idle for
+20 minutes and no Tilt runs, or past 8 GB regardless (before memory runs out). Each restart is logged to
 `/var/log/fseventsd-reaper.log`. Root-owned copies live in `/usr/local/libexec` and `/Library/LaunchDaemons`, so
 nothing the user can write runs as root. chezmoi never runs sudo: install or update with
 `sudo ~/.local/share/chezmoi/system/fseventsd-reaper/install` (the `47-fseventsd-reaper` script says when it's needed),
-remove with `.../uninstall`. A file watcher started before a restart may miss changes until it restarts.
+remove with `.../uninstall`.
 
 ## Switchboard
 

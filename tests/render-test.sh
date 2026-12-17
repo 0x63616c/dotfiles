@@ -141,9 +141,12 @@ plutil -lint "$r/dev.0x63616c.fseventsd-reaper.plist" >/dev/null
 [ "$("$r/fseventsd-reaper" to-mb 512K)" = 0 ] && [ "$("$r/fseventsd-reaper" to-mb 290M)" = 290 ] &&
   [ "$("$r/fseventsd-reaper" to-mb 6.7G)" = 6860 ] && [ "$("$r/fseventsd-reaper" to-mb 29G)" = 29696 ] ||
   { echo "FAIL: fseventsd-reaper sizes" >&2; exit 1; }
-reap() { FSEVENTSD_REAPER_DRY_RUN=1 FSEVENTSD_REAPER_LOG=/dev/null FSEVENTSD_REAPER_MEM="$1" "$r/fseventsd-reaper"; }
-[ -z "$(reap 15M)" ] || { echo "FAIL: fseventsd-reaper acted under its limit" >&2; exit 1; }
-case "$(reap 3G)" in "would restart fseventsd pid="*"footprint=3072MB limit=2048MB") ;; *) echo "FAIL: fseventsd-reaper didn't act over its limit" >&2; exit 1 ;; esac
+reap() { FSEVENTSD_REAPER_DRY_RUN=1 FSEVENTSD_REAPER_LOG=/dev/null FSEVENTSD_REAPER_MEM="$1" FSEVENTSD_REAPER_IDLE="$2" FSEVENTSD_REAPER_TILT="$3" "$r/fseventsd-reaper"; }
+[ -z "$(reap 15M 9999 0)" ] || { echo "FAIL: fseventsd-reaper acted under its soft limit" >&2; exit 1; }
+[ -z "$(reap 3G 60 0)" ] || { echo "FAIL: fseventsd-reaper acted while the Mac was in use" >&2; exit 1; }
+[ -z "$(reap 3G 9999 1)" ] || { echo "FAIL: fseventsd-reaper acted while Tilt ran" >&2; exit 1; }
+case "$(reap 3G 9999 0)" in *"footprint=3072MB (soft idle=9999s)") ;; *) echo "FAIL: fseventsd-reaper didn't act when idle" >&2; exit 1 ;; esac
+case "$(reap 9G 0 1)" in *"footprint=9216MB (hard)") ;; *) echo "FAIL: fseventsd-reaper didn't act past its hard limit" >&2; exit 1 ;; esac
 if command -v shellcheck >/dev/null 2>&1; then shellcheck -s sh "$r/fseventsd-reaper" "$r/install" "$r/uninstall"; fi
 for f in "$repo"/claude-plugins/.claude-plugin/marketplace.json "$repo"/claude-plugins/*/.claude-plugin/plugin.json "$repo"/claude-plugins/*/hooks/hooks.json; do
   python3 -m json.tool "$f" >/dev/null || { echo "FAIL: $f is not valid JSON" >&2; exit 1; }
