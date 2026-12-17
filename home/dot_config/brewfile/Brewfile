@@ -50,6 +50,7 @@ mas "Pages", id: 361309726
 
 # No cask and no App Store entry, manage manually: Voxelite (co.worldwidewebb.voxelite)
 # Calum's own apps, managed manually: Callkeep (co.calum.callkeep, dev build), WWW Control Center (co.worldwidewebb.theworkflowengine, iOS app via App Store)
+# iOS app via App Store, managed manually: Radiate (io.ubble, App Store id 939284774). mas list/brew bundle don't see iOS apps, so a mas entry would always show as missing.
 # Cursor editor. Homebrew renamed the cask token from cursor to grok-build-app
 # (old_token still resolves). Latest cask artifact is Grok Build.app, but the
 # installed app is still Cursor.app; do not reinstall/upgrade this cask or it
@@ -69,3 +70,7 @@ mas "Menu Bar Controller for Sonos", id: 6749351423
 cask "kicad"
 cask "trezor-suite"
 cask "vlc"
+cask "antigravity"   # Google Antigravity desktop app (adopted into Homebrew Dec 17, 2026)
+# Installed manually from Zoom's pkg; the zoom cask is pkg-based, so --adopt does not apply and
+# brew bundle install would re-run the pkg installer with sudo.
+cask "zoom"
