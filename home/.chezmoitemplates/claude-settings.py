@@ -31,8 +31,22 @@ SHARED = {
     "cleanupPeriodDays": 3650,  # keep session transcripts 10 years (default 30 days)
     "statusLine": {"type": "command", "command": HOME + "/.local/bin/claude-statusline", "refreshInterval": 30},
 }
-# Per-profile plain keys, layered over SHARED.
-PROFILE_KEYS = {"personal": {}, "vov": {}}
+# Skills synced from the claude.ai account that vov work never uses: each costs listing tokens in every session and
+# every subagent. "anthropic-skills:<name>": "off" removes one from the listing.
+VOV_UNUSED_ACCOUNT_SKILLS = [
+    "android-widget-builder", "built-in-browser", "chrome-browser", "computer-use", "deep-research", "docs", "docx",
+    "google-workspace", "import-memory", "iphone-widget-builder", "morning", "pdf", "pptx", "skill-creator", "xlsx",
+]
+# Per-profile plain keys, layered over SHARED. A dict value is merged into the existing one, so keys Claude or another
+# tool wrote there stay.
+PROFILE_KEYS = {
+    "personal": {},
+    "vov": {
+        "skillOverrides": {"anthropic-skills:" + name: "off" for name in VOV_UNUSED_ACCOUNT_SKILLS},
+        # claude.ai connectors (Claude Docs): their tools and instructions load into every vov session unused.
+        "env": {"ENABLE_CLAUDEAI_MCP_SERVERS": "false"},
+    },
+}
 
 MARKETPLACES = {
     MARKETPLACE: {"source": {"source": "directory", "path": PLUGIN_DIR}},
@@ -40,8 +54,9 @@ MARKETPLACES = {
 
 
 def patch(data):
-    data.update(SHARED)
-    data.update(PROFILE_KEYS[PROFILE])
+    for key, value in {**SHARED, **PROFILE_KEYS[PROFILE]}.items():
+        existing = data.get(key)
+        data[key] = {**existing, **value} if isinstance(value, dict) and isinstance(existing, dict) else value
     data["extraKnownMarketplaces"] = {**(data.get("extraKnownMarketplaces") or {}), **MARKETPLACES}
     wanted = PLUGINS["shared"] + PLUGINS[PROFILE]
     plugins = {k: v for k, v in (data.get("enabledPlugins") or {}).items() if not k.endswith("@" + MARKETPLACE)}
