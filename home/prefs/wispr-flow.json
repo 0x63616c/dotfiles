@@ -98,7 +98,7 @@
     }
   },
   "pressEnterCommandEnabled": false,
-  "processingDelayNotificationEnabled": true,
+  "processingDelayNotificationEnabled": false,
   "scratchpadInFlowBar": false,
   "selectedLanguages": [
     "en"
