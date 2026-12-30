@@ -15,6 +15,11 @@
       "folder" : "Profile 2",
       "path" : "/virtual-outfit-vault",
       "profile" : "Virtual Outfit Vault"
+    },
+    {
+      "domain" : "claude.ai",
+      "folder" : "Profile 2",
+      "profile" : "Virtual Outfit Vault"
     }
   ]
 }
