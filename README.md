@@ -56,31 +56,6 @@ Add an app: `prefsync add <bundle-or-domain> [--restart app:Name]` (find the dom
 
 Check on it: `prefsync status`, `prefsync diff`, `prefsync doctor`, and `~/Library/Logs/prefsync.log`.
 
-## Worktree cleanup
-
-`worktree-cleanup` previews completed `codex/` worktrees for `world-wide-webb`;
-`worktree-cleanup --apply` removes eligible worktrees using `wtp`.
-The chezmoi-managed LaunchAgent runs on the hour and on load. Merged worktrees
-and their local branches are removed without an age delay.
-A matching PR merged into `main` proves squash merges; commits already
-in freshly fetched `origin/main` also qualify. Unmerged worktrees are removed
-after 24 hours observed clean, inactive and at the exact same commit as their
-GitHub branch; their local and remote branches are kept. Changes, activity or loss
-of remote confirmation reset that timer. An open PR does not block this recoverable
-worktree-only cleanup. Local changes, untracked files, locks and active process
-working directories are preserved. Ignored environment, database and media files also block removal;
-other ignored files, including disposable build caches, are removed with the tree.
-Use `git worktree lock --reason 'retain' <path>` to retain a worktree explicitly.
-Process checks are best effort: a program can start after the final check, and
-programs using files from another working directory are not detected.
-
-The job is scoped to `~/.worktrees/world-wide-webb`; it never removes the main
-checkout. Logs rotate in `~/Library/Logs/worktree-cleanup.log`; per-worktree
-decisions are in `~/.local/state/worktree-cleanup/last-report.json`. GitHub or
-Git failures stop the run without guessing merge state. A file lock prevents
-overlapping runs. To stop scheduling, run
-`launchctl bootout gui/$(id -u)/dev.0x63616c.worktree-cleanup`.
-
 ## fseventsd reaper
 
 fseventsd (macOS's file-change log, which Spotlight, Time Machine and file watchers read) has a bug: under heavy file

@@ -29,8 +29,6 @@ cask "wispr-flow"
 cask "prismlauncher"
 cask "slack"
 cask "transmission"
-cask "herdr-app"
-cask "autopip"
 cask "claude-code@latest"
 
 # Installed manually, not yet adopted by Homebrew. Adopt with: brew install --cask --adopt grok-bot
@@ -66,7 +64,6 @@ brew "mole"
 mas "Xcode", id: 497799835
 mas "Menu Bar Controller for Sonos", id: 6749351423
 cask "kicad"
-cask "trezor-suite"
 cask "vlc"
 cask "antigravity"   # Google Antigravity desktop app (adopted into Homebrew Dec 17, 2026)
 # Installed manually from Zoom's pkg; the zoom cask is pkg-based, so --adopt does not apply and
