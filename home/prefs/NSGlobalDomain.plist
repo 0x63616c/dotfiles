@@ -22,7 +22,7 @@
 	<key>NSAutomaticCapitalizationEnabled</key>
 	<true/>
 	<key>NSAutomaticPeriodSubstitutionEnabled</key>
-	<true/>
+	<false/>
 	<key>NSUserQuotesArray</key>
 	<array>
 		<string>“</string>
